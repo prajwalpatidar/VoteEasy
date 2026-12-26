@@ -57,9 +57,11 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start Server
-app.listen(PORT, () => {
-  console.log(`VoteEasy server is running on http://localhost:${PORT}`);
-});
+// Start Server locally (Vercel invokes the exported app as a serverless function)
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`VoteEasy server is running on http://localhost:${PORT}`);
+  });
+}
 
 module.exports = app;

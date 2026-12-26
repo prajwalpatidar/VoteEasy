@@ -9,8 +9,8 @@ import {
   FaStop,
   FaUndo,
   FaChartBar,
+  FaHistory,
   FaExclamationTriangle,
-  FaCheckCircle,
   FaClock,
   FaArrowRight,
   FaSyncAlt
@@ -28,6 +28,7 @@ const AdminDashboard = () => {
   });
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [electionTitle, setElectionTitle] = useState('');
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
     action: null, // 'start' | 'end' | 'reset'
@@ -107,11 +108,12 @@ const AdminDashboard = () => {
         });
         break;
       case 'end':
+        setElectionTitle('');
         setConfirmModal({
           isOpen: true,
           action: 'end',
           title: 'End Election',
-          message: 'Are you sure you want to end the election? No further votes will be accepted once closed.',
+          message: 'Are you sure you want to end the election? No further votes will be accepted once closed, and the final results will be saved to election history.',
           confirmText: 'End Election Now',
           confirmVariant: 'danger'
         });
@@ -133,6 +135,7 @@ const AdminDashboard = () => {
 
   const closeConfirmation = () => {
     if (!actionLoading) {
+      setElectionTitle('');
       setConfirmModal({
         isOpen: false,
         action: null,
@@ -150,7 +153,8 @@ const AdminDashboard = () => {
     try {
       setActionLoading(true);
       const action = confirmModal.action;
-      const res = await api.post(`/election/${action}`);
+      const payload = action === 'end' && electionTitle.trim() ? { title: electionTitle.trim() } : undefined;
+      const res = await api.post(`/election/${action}`, payload);
       toast.success(res.data?.message || `Election ${action}ed successfully!`);
       closeConfirmation();
       await fetchData();
@@ -337,6 +341,11 @@ const AdminDashboard = () => {
               <FaChartBar />
               <span>View Results</span>
             </Link>
+
+            <Link to="/previous-results" className="btn btn-outline action-button">
+              <FaHistory />
+              <span>Previous Results</span>
+            </Link>
           </div>
         </div>
       </div>
@@ -352,6 +361,20 @@ const AdminDashboard = () => {
               <h3 className="modal-title">{confirmModal.title}</h3>
             </div>
             <p className="modal-body">{confirmModal.message}</p>
+            {confirmModal.action === 'end' && (
+              <div className="modal-input-group">
+                <label htmlFor="archive-election-title">Election Name / Archive Label (optional)</label>
+                <input
+                  id="archive-election-title"
+                  type="text"
+                  placeholder="e.g. 2026 Student Council Election"
+                  value={electionTitle}
+                  onChange={(e) => setElectionTitle(e.target.value)}
+                  disabled={actionLoading}
+                  maxLength={150}
+                />
+              </div>
+            )}
             <div className="modal-actions">
               <button
                 type="button"

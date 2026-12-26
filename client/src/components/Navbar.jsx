@@ -4,6 +4,7 @@ import {
   FaHome,
   FaVoteYea,
   FaChartBar,
+  FaHistory,
   FaUserShield,
   FaSignOutAlt,
   FaBars,
@@ -69,6 +70,16 @@ const Navbar = () => {
               >
                 <FaChartBar className="nav-item-icon" />
                 <span>Results</span>
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink
+                to="/previous-results"
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                onClick={closeMenu}
+              >
+                <FaHistory className="nav-item-icon" />
+                <span>Past Results</span>
               </NavLink>
             </li>
 

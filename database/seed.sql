@@ -18,3 +18,19 @@ INSERT INTO voters (voter_id, name) VALUES
 ('VOTER003', 'Priya Singh'),
 ('VOTER004', 'Rohit Verma'),
 ('VOTER005', 'Sneha Gupta');
+
+-- Sample previous election archive
+INSERT INTO past_elections (id, title, total_votes, total_registered_voters, winner_name, winner_party, started_at, ended_at)
+VALUES (1, '2025 Student Council Election', 5, 6, 'Ananya Iyer', 'Unity Alliance', '2025-10-10 09:00:00', '2025-10-10 17:00:00');
+
+INSERT INTO past_election_results (election_history_id, candidate_name, candidate_party, vote_count) VALUES
+(1, 'Ananya Iyer', 'Unity Alliance', 3),
+(1, 'Kabir Mehta', 'Future Forward', 1),
+(1, 'Meera Nair', 'Independent', 1);
+
+INSERT INTO past_election_voters (election_history_id, voter_id, voter_name, voted_at) VALUES
+(1, 'VOTER001', 'Rahul Sharma', '2025-10-10 09:42:15'),
+(1, 'VOTER002', 'Aman Patel', '2025-10-10 10:18:04'),
+(1, 'VOTER003', 'Priya Singh', '2025-10-10 11:05:39'),
+(1, 'VOTER004', 'Rohit Verma', '2025-10-10 14:27:51'),
+(1, 'VOTER005', 'Sneha Gupta', '2025-10-10 16:11:22');

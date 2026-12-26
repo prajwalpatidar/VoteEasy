@@ -4,7 +4,10 @@ import { toast } from 'react-hot-toast';
 import {
   FaUsers,
   FaUserPlus,
+  FaEdit,
   FaTrash,
+  FaSave,
+  FaTimes,
   FaArrowLeft,
   FaIdCard,
   FaUser,
@@ -27,6 +30,14 @@ const VoterManagement = () => {
     name: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Edit state (row ID being edited + edit form data)
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({
+    voter_id: '',
+    name: ''
+  });
+  const [isUpdating, setIsUpdating] = useState(false);
 
   // Delete modal state
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -73,6 +84,54 @@ const VoterManagement = () => {
       toast.error(msg);
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  // Start inline editing
+  const startEdit = (voter) => {
+    setEditingId(voter.id);
+    setEditForm({
+      voter_id: voter.voter_id || '',
+      name: voter.name || ''
+    });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditForm({ voter_id: '', name: '' });
+  };
+
+  // Save inline edit
+  const saveEdit = async (id) => {
+    if (!editForm.voter_id.trim() || !editForm.name.trim()) {
+      toast.error('Both Voter ID and Full Name are required');
+      return;
+    }
+
+    try {
+      setIsUpdating(true);
+      await api.put(`/voters/${id}`, {
+        voter_id: editForm.voter_id.trim(),
+        name: editForm.name.trim()
+      });
+      toast.success('Voter details updated successfully!');
+      setEditingId(null);
+      setEditForm({ voter_id: '', name: '' });
+      fetchVoters();
+    } catch (err) {
+      const msg = err.response?.data?.message || err.response?.data?.error || 'Failed to update voter';
+      toast.error(msg);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleEditKeyDown = (e, id) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveEdit(id);
+    } else if (e.key === 'Escape') {
+      cancelEdit();
     }
   };
 
@@ -240,14 +299,45 @@ const VoterManagement = () => {
                 <tbody>
                   {filteredVoters.map((voter, index) => {
                     const hasVoted = Boolean(voter.has_voted || voter.voted || voter.status === 'VOTED');
+                    const isEditing = editingId === voter.id;
 
                     return (
-                      <tr key={voter.id || voter.voter_id || index}>
+                      <tr key={voter.id || voter.voter_id || index} className={isEditing ? 'editing-row' : ''}>
                         <td className="row-number">{index + 1}</td>
                         <td className="voter-id-cell">
-                          <code>{voter.voter_id}</code>
+                          {isEditing ? (
+                            <input
+                              type="text"
+                              className="inline-input"
+                              value={editForm.voter_id}
+                              onChange={(e) => setEditForm({ ...editForm, voter_id: e.target.value })}
+                              onKeyDown={(e) => handleEditKeyDown(e, voter.id)}
+                              placeholder="Voter ID"
+                              aria-label="Edit Voter ID"
+                              disabled={isUpdating}
+                              required
+                            />
+                          ) : (
+                            <code>{voter.voter_id}</code>
+                          )}
                         </td>
-                        <td className="voter-name-cell">{voter.name}</td>
+                        <td className="voter-name-cell">
+                          {isEditing ? (
+                            <input
+                              type="text"
+                              className="inline-input"
+                              value={editForm.name}
+                              onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                              onKeyDown={(e) => handleEditKeyDown(e, voter.id)}
+                              placeholder="Full Name"
+                              aria-label="Edit Full Name"
+                              disabled={isUpdating}
+                              required
+                            />
+                          ) : (
+                            voter.name
+                          )}
+                        </td>
                         <td>
                           {hasVoted ? (
                             <span className="voter-status-badge status-voted">
@@ -260,13 +350,47 @@ const VoterManagement = () => {
                           )}
                         </td>
                         <td className="actions-cell text-right">
-                          <button
-                            className="btn-icon-action btn-delete"
-                            onClick={() => confirmDelete(voter)}
-                            title="Delete voter"
-                          >
-                            <FaTrash />
-                          </button>
+                          {isEditing ? (
+                            <div className="inline-action-btns">
+                              <button
+                                type="button"
+                                className="btn-icon-action btn-save"
+                                onClick={() => saveEdit(voter.id)}
+                                disabled={isUpdating}
+                                title="Save changes"
+                              >
+                                <FaSave />
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-icon-action btn-cancel"
+                                onClick={cancelEdit}
+                                disabled={isUpdating}
+                                title="Cancel editing"
+                              >
+                                <FaTimes />
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="inline-action-btns">
+                              <button
+                                type="button"
+                                className="btn-icon-action btn-edit"
+                                onClick={() => startEdit(voter)}
+                                title="Edit voter"
+                              >
+                                <FaEdit />
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-icon-action btn-delete"
+                                onClick={() => confirmDelete(voter)}
+                                title="Delete voter"
+                              >
+                                <FaTrash />
+                              </button>
+                            </div>
+                          )}
                         </td>
                       </tr>
                     );

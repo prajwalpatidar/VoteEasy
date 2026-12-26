@@ -104,3 +104,93 @@
   color: #b45309;
   border: 1px solid #fde68a;
 }
+
+.editing-row {
+  background-color: #eff6ff !important;
+}
+
+.inline-input {
+  width: 100%;
+  min-width: 130px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #3b82f6;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.inline-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.inline-action-btns {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.btn-icon-action {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background-color: transparent;
+}
+
+.btn-icon-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-edit {
+  color: #2563eb;
+  border-color: #bfdbfe;
+  background-color: #eff6ff;
+}
+
+.btn-edit:hover:not(:disabled) {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.btn-delete {
+  color: #dc2626;
+  border-color: #fecaca;
+  background-color: #fef2f2;
+}
+
+.btn-delete:hover:not(:disabled) {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
+.btn-save {
+  color: #16a34a;
+  border-color: #bbf7d0;
+  background-color: #f0fdf4;
+}
+
+.btn-save:hover:not(:disabled) {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+.btn-cancel {
+  color: #64748b;
+  border-color: #cbd5e1;
+  background-color: #f1f5f9;
+}
+
+.btn-cancel:hover:not(:disabled) {
+  background-color: #64748b;
+  color: #ffffff;
+}

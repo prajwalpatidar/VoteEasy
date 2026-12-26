@@ -307,6 +307,35 @@
   margin-bottom: 1.75rem;
 }
 
+.modal-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: -0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.modal-input-group label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.modal-input-group input {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+.modal-input-group input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
 .modal-actions {
   display: flex;
   justify-content: flex-end;

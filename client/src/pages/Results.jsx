@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import {
   FaChartBar,
   FaVoteYea,
   FaSyncAlt,
   FaTrophy,
-  FaCheckCircle,
-  FaClock,
-  FaFlag,
-  FaCircle
+  FaHistory,
+  FaFlag
 } from 'react-icons/fa';
 import api from '../api/axios';
 import './Results.css';
@@ -146,6 +145,14 @@ const Results = () => {
           </div>
 
           <div className="header-controls">
+            <Link
+              to="/previous-results"
+              className="btn btn-outline-primary history-nav-btn"
+              title="View past election results"
+            >
+              <FaHistory />
+              <span>Previous Elections</span>
+            </Link>
             <button
               onClick={() => fetchResults(false)}
               className="btn btn-outline refresh-btn"

@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
 const { authenticateToken } = require('../middleware/auth');
+const { ensureHistoryTables, archiveCurrentElection } = require('../utils/electionArchive');
 
 // GET /api/election/status - Public: returns current election status
 router.get('/status', async (req, res, next) => {
@@ -75,48 +76,74 @@ router.post('/start', authenticateToken, async (req, res, next) => {
   }
 });
 
-// POST /api/election/end - Admin only: end election (allowed only if ACTIVE)
+// POST /api/election/end - Admin only: end election (allowed only if ACTIVE) and archive results
 router.post('/end', authenticateToken, async (req, res, next) => {
+  await ensureHistoryTables();
+  const connection = await pool.getConnection();
   try {
-    const [rows] = await pool.query(
-      'SELECT status FROM election WHERE id = 1'
+    const title = req.body?.title;
+    await connection.beginTransaction();
+
+    const [rows] = await connection.query(
+      'SELECT status, started_at FROM election WHERE id = 1 FOR UPDATE'
     );
 
     const currentStatus = rows.length > 0 ? rows[0].status : null;
 
     if (currentStatus !== 'ACTIVE') {
+      await connection.rollback();
       return res.status(400).json({
         message: 'Election cannot be ended because it is not currently active.',
         data: { status: currentStatus || 'NOT_STARTED' }
       });
     }
 
-    await pool.query(
+    await connection.query(
       'UPDATE election SET status = "ENDED", ended_at = NOW() WHERE id = 1'
     );
 
-    const [updatedRows] = await pool.query(
+    const [updatedRows] = await connection.query(
       'SELECT id, status, started_at, ended_at FROM election WHERE id = 1'
     );
 
+    const archiveId = await archiveCurrentElection(connection, {
+      title,
+      startedAt: updatedRows[0].started_at,
+      endedAt: updatedRows[0].ended_at
+    });
+
+    await connection.commit();
+
     return res.status(200).json({
-      message: 'Election ended successfully',
+      message: 'Election ended and results archived successfully',
+      archive_id: archiveId,
       data: updatedRows[0]
     });
   } catch (error) {
+    await connection.rollback();
     next(error);
+  } finally {
+    connection.release();
   }
 });
 
-// POST /api/election/reset - Admin only: reset election
+// POST /api/election/reset - Admin only: reset election (archives ended election if not yet archived)
 router.post('/reset', authenticateToken, async (req, res, next) => {
+  await ensureHistoryTables();
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
 
     const [rows] = await connection.query(
-      'SELECT id FROM election WHERE id = 1'
+      'SELECT id, status, started_at, ended_at FROM election WHERE id = 1 FOR UPDATE'
     );
+
+    if (rows.length > 0 && rows[0].status === 'ENDED') {
+      await archiveCurrentElection(connection, {
+        startedAt: rows[0].started_at,
+        endedAt: rows[0].ended_at
+      });
+    }
 
     if (rows.length === 0) {
       await connection.query(
@@ -134,7 +161,7 @@ router.post('/reset', authenticateToken, async (req, res, next) => {
     await connection.commit();
 
     return res.status(200).json({
-      message: 'Election reset successfully. All votes cleared and voters reset.',
+      message: 'Election reset successfully. Previous results preserved in history.',
       data: {
         status: 'NOT_STARTED',
         started_at: null,

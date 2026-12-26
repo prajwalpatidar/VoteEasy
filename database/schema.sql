@@ -29,8 +29,8 @@ CREATE TABLE IF NOT EXISTS votes (
     voter_id VARCHAR(50) NOT NULL,
     candidate_id INT NOT NULL,
     voted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (voter_id) REFERENCES voters(voter_id),
-    FOREIGN KEY (candidate_id) REFERENCES candidates(id)
+    FOREIGN KEY (voter_id) REFERENCES voters(voter_id) ON UPDATE CASCADE,
+    FOREIGN KEY (candidate_id) REFERENCES candidates(id)     
 );
 
 CREATE TABLE IF NOT EXISTS election (
@@ -38,6 +38,36 @@ CREATE TABLE IF NOT EXISTS election (
     status ENUM('NOT_STARTED', 'ACTIVE', 'ENDED') DEFAULT 'NOT_STARTED',
     started_at TIMESTAMP NULL,
     ended_at TIMESTAMP NULL
+);
+
+CREATE TABLE IF NOT EXISTS past_elections (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(150) NOT NULL,
+    total_votes INT NOT NULL DEFAULT 0,
+    total_registered_voters INT NOT NULL DEFAULT 0,
+    winner_name VARCHAR(100) NULL,
+    winner_party VARCHAR(100) NULL,
+    started_at TIMESTAMP NULL,
+    ended_at TIMESTAMP NULL,
+    archived_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS past_election_results (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    election_history_id INT NOT NULL,
+    candidate_name VARCHAR(100) NOT NULL,
+    candidate_party VARCHAR(100) NOT NULL,
+    vote_count INT NOT NULL DEFAULT 0,
+    FOREIGN KEY (election_history_id) REFERENCES past_elections(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS past_election_voters (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    election_history_id INT NOT NULL,
+    voter_id VARCHAR(50) NOT NULL,
+    voter_name VARCHAR(100) NOT NULL,
+    voted_at TIMESTAMP NULL,
+    FOREIGN KEY (election_history_id) REFERENCES past_elections(id) ON DELETE CASCADE
 );
 
 -- Insert default election row

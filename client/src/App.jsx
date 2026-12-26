@@ -14,6 +14,7 @@ import CandidateManagement from './pages/CandidateManagement';
 import VoterManagement from './pages/VoterManagement';
 import VotePage from './pages/VotePage';
 import Results from './pages/Results';
+import PreviousResults from './pages/PreviousResults';
 
 import './App.css';
 
@@ -30,6 +31,7 @@ function App() {
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/vote" element={<VotePage />} />
               <Route path="/results" element={<Results />} />
+              <Route path="/previous-results" element={<PreviousResults />} />
 
               {/* Protected Admin Routes */}
               <Route
